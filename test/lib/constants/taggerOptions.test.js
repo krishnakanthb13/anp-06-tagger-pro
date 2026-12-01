@@ -11,16 +11,24 @@ describe("taggerOptions constants", () => {
         it("defines non-empty cancel message and option lists", () => {
             expect(typeof CANCEL_MESSAGE).toBe("string");
             expect(CANCEL_MESSAGE.length).toBeGreaterThan(0);
-            expect(EMOJI_OPTIONS.length).toBe(26);
+            expect(EMOJI_OPTIONS).toHaveLength(27);
             expect(POSITION_OPTIONS).toEqual([
                 { label: "Prefix", value: "" },
                 { label: "Suffix", value: "suffix" }
             ]);
-            expect(PREDEFINED_OPTIONS).toHaveLength(3);
+            expect(PREDEFINED_OPTIONS).toHaveLength(4);
         });
 
-        it("maps every predefined option value to a preset configuration", () => {
+        it("leads emoji and predefined lists with a None (empty-value) option", () => {
+            expect(EMOJI_OPTIONS[0]).toEqual({ label: "None", value: "" });
+            expect(PREDEFINED_OPTIONS[0]).toEqual({ label: "None", value: "" });
+        });
+
+        it("maps every non-empty predefined option value to a preset configuration", () => {
             for (const option of PREDEFINED_OPTIONS) {
+                if (option.value === "") {
+                    continue;
+                }
                 expect(PREDEFINED_PRESETS[option.value]).toBeDefined();
                 expect(typeof PREDEFINED_PRESETS[option.value].multiTags).toBe("string");
             }

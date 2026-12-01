@@ -18,6 +18,7 @@ describe("clickableLinks feature", () => {
         it("creates report note when missing, saves setting, writes markdown, and navigates", async () => {
             const app = {
                 settings: {},
+                findNote: jest.fn(),
                 createNote: jest.fn().mockResolvedValue("group-uuid-1"),
                 setSetting: jest.fn().mockResolvedValue(undefined),
                 replaceNoteContent: jest.fn().mockResolvedValue(undefined),
@@ -46,6 +47,7 @@ describe("clickableLinks feature", () => {
             const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
             const app = {
                 settings: { [GROUP_REPORT_NOTE.settingKey]: "group-uuid-1" },
+                findNote: jest.fn().mockResolvedValue({ uuid: "group-uuid-1" }),
                 replaceNoteContent: jest.fn().mockRejectedValue(new Error("Write failed")),
                 navigate: jest.fn(),
                 alert: jest.fn().mockResolvedValue(undefined)
@@ -63,6 +65,7 @@ describe("clickableLinks feature", () => {
         it("reuses existing note UUID, builds tag links markdown, and navigates", async () => {
             const app = {
                 settings: { [TAG_REPORT_NOTE.settingKey]: "tag-uuid-9" },
+                findNote: jest.fn().mockResolvedValue({ uuid: "tag-uuid-9" }),
                 filterNotes: jest.fn().mockResolvedValue([{ tags: ["alpha/beta"] }]),
                 createNote: jest.fn(),
                 replaceNoteContent: jest.fn().mockResolvedValue(undefined),

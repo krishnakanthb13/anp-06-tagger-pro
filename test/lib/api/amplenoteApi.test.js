@@ -98,7 +98,7 @@ describe("amplenoteApi", () => {
     });
 
     describe("fetchNotesByTagFilters & fetchAllNotes", () => {
-        it("queries all notes when tagFilters is empty, or queries each filter in parallel", async () => {
+        it("queries all notes when tagFilters is empty, or queries each include filter in parallel", async () => {
             const app = {
                 filterNotes: jest
                     .fn()
@@ -116,6 +116,39 @@ describe("amplenoteApi", () => {
             expect(app.filterNotes).toHaveBeenNthCalledWith(3, { tag: "tagB" });
         });
 
+        it("applies excludes as an AND intersection over all notes (not a union)", async () => {
+            const app = {
+                filterNotes: jest.fn().mockResolvedValue([
+                    { uuid: "keep", tags: ["work"] },
+                    { uuid: "has-a", tags: ["archived"] },
+                    { uuid: "has-b", tags: ["done"] },
+                    { uuid: "has-sub", tags: ["archived/old"] }
+                ])
+            };
+
+            const notes = await fetchNotesByTagFilters(app, ["^archived", "^done"]);
+            expect(app.filterNotes).toHaveBeenCalledTimes(1);
+            expect(app.filterNotes).toHaveBeenCalledWith({});
+            expect(notes).toEqual([{ uuid: "keep", tags: ["work"] }]);
+        });
+
+        it("intersects excludes with include matches", async () => {
+            const app = {
+                filterNotes: jest.fn().mockImplementation(({ tag }) => {
+                    if (tag === "work") {
+                        return Promise.resolve([
+                            { uuid: "work-keep", tags: ["work"] },
+                            { uuid: "work-archived", tags: ["work", "archived"] }
+                        ]);
+                    }
+                    return Promise.resolve([]);
+                })
+            };
+
+            const notes = await fetchNotesByTagFilters(app, ["work", "^archived"]);
+            expect(notes).toEqual([{ uuid: "work-keep", tags: ["work"] }]);
+        });
+
         it("fetches all notes via fetchAllNotes and defaults nullish return to []", async () => {
             const app = { filterNotes: jest.fn().mockResolvedValue(null) };
             await expect(fetchAllNotes(app)).resolves.toEqual([]);
@@ -123,9 +156,10 @@ describe("amplenoteApi", () => {
     });
 
     describe("getOrCreateReportNote & writeAndNavigateToNote", () => {
-        it("returns existing setting UUID without creating a new note", async () => {
+        it("returns existing setting UUID without creating a new note when the note still exists", async () => {
             const app = {
                 settings: { MY_KEY: "existing-uuid" },
+                findNote: jest.fn().mockResolvedValue({ uuid: "existing-uuid" }),
                 createNote: jest.fn(),
                 setSetting: jest.fn()
             };
@@ -137,7 +171,27 @@ describe("amplenoteApi", () => {
             });
 
             expect(uuid).toBe("existing-uuid");
+            expect(app.findNote).toHaveBeenCalledWith({ uuid: "existing-uuid" });
             expect(app.createNote).not.toHaveBeenCalled();
+        });
+
+        it("recreates the note and refreshes the setting when the stored UUID is stale (deleted)", async () => {
+            const app = {
+                settings: { MY_KEY: "dead-uuid" },
+                findNote: jest.fn().mockResolvedValue(null),
+                createNote: jest.fn().mockResolvedValue("fresh-uuid"),
+                setSetting: jest.fn().mockResolvedValue(undefined)
+            };
+
+            const uuid = await getOrCreateReportNote(app, {
+                name: "Report",
+                tags: ["-reports"],
+                settingKey: "MY_KEY"
+            });
+
+            expect(uuid).toBe("fresh-uuid");
+            expect(app.createNote).toHaveBeenCalledWith("Report", ["-reports"]);
+            expect(app.setSetting).toHaveBeenCalledWith("MY_KEY", "fresh-uuid");
         });
 
         it("creates note and saves setting when UUID does not exist", async () => {
@@ -175,6 +229,27 @@ describe("amplenoteApi", () => {
                 "writeAndNavigateToNote requires a valid noteUUID."
             );
             expect(errorSpy).toHaveBeenCalledTimes(1);
+        });
+
+        it("uses app.getNoteURL when available, falling back to the default notes URL", async () => {
+            const withGetNoteURL = {
+                replaceNoteContent: jest.fn().mockResolvedValue(undefined),
+                getNoteURL: jest.fn().mockResolvedValue("https://www.amplenote.com/notes/canonical-1"),
+                navigate: jest.fn().mockResolvedValue(undefined)
+            };
+            await writeAndNavigateToNote(withGetNoteURL, "note-1", "# Content");
+            expect(withGetNoteURL.navigate).toHaveBeenCalledWith(
+                "https://www.amplenote.com/notes/canonical-1"
+            );
+
+            const withoutGetNoteURL = {
+                replaceNoteContent: jest.fn().mockResolvedValue(undefined),
+                navigate: jest.fn().mockResolvedValue(undefined)
+            };
+            await writeAndNavigateToNote(withoutGetNoteURL, "note-99", "# Content");
+            expect(withoutGetNoteURL.navigate).toHaveBeenCalledWith(
+                "https://www.amplenote.com/notes/note-99"
+            );
         });
 
         it("replaces note content and navigates to note URL", async () => {

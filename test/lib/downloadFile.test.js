@@ -24,6 +24,7 @@ describe("downloadFile", () => {
 
     describe("Happy Path", () => {
         it("creates an anchor, clicks it, removes it, and revokes the object URL", () => {
+            jest.useFakeTimers();
             const link = { href: "", download: "", parentNode: null, click: jest.fn() };
             const body = {
                 appendChild: jest.fn(el => {
@@ -49,7 +50,12 @@ describe("downloadFile", () => {
             expect(link.download).toBe("report.txt");
             expect(link.click).toHaveBeenCalledTimes(1);
             expect(body.removeChild).toHaveBeenCalledWith(link);
+            expect(globalThis.URL.revokeObjectURL).not.toHaveBeenCalled();
+
+            // Revocation is deferred to a subsequent tick so the browser can start the download.
+            jest.runAllTimers();
             expect(globalThis.URL.revokeObjectURL).toHaveBeenCalledWith("blob:mock-url");
+            jest.useRealTimers();
         });
     });
 
@@ -65,6 +71,7 @@ describe("downloadFile", () => {
 
     describe("Error Handling", () => {
         it("revokes object URL and removes anchor even when click throws", () => {
+            jest.useFakeTimers();
             const link = {
                 href: "",
                 download: "",
@@ -90,7 +97,9 @@ describe("downloadFile", () => {
 
             expect(() => downloadFile("data", "a.txt", "text/plain")).toThrow("Click blocked");
             expect(body.removeChild).toHaveBeenCalledWith(link);
+            jest.runAllTimers();
             expect(globalThis.URL.revokeObjectURL).toHaveBeenCalledWith("blob:err-url");
+            jest.useRealTimers();
         });
     });
 });

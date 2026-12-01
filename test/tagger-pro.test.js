@@ -34,7 +34,7 @@ describe("tagger-pro.js Plugin Export", () => {
                 alert: jest.fn().mockResolvedValue(undefined)
             };
 
-            await expect(plugin.insertText(app, "note-1")).resolves.toBeUndefined();
+            await expect(plugin.insertText(app, "note-1")).resolves.toBeNull();
             expect(app.alert).toHaveBeenCalledTimes(1);
         });
     });
