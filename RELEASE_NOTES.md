@@ -1,5 +1,22 @@
 # Release Notes: Tagger Pro Plugin
 
+## v0.0.16 (2026-12-01)
+
+**Unified Preset Tag Hierarchy Under `-reports/-tagger-pro/`**
+
+This update organizes all built-in note customization preset tags under the same master `-reports/-tagger-pro/` tag namespace used by Tagger Pro's persistent report notes, keeping workspace tags tidy while leaving user-selected and manually typed tags untouched.
+
+### ⚡ Improvements
+- **Unified Master Tag Namespace**: Imported `REPORT_TAG` (`-reports/-tagger-pro`) into `lib/constants/taggerOptions.js` and prefixed all `PREDEFINED_PRESETS` tags (`completed`, `reviewed`, `ideabox`, `ideas`, `thinking`, `travel`, `goals`) with `-reports/-tagger-pro/` (e.g., `-reports/-tagger-pro/completed`). User-selected `multiTag` and typed `singleTag` inputs remain unchanged.
+
+### 📚 Documentation
+- **README Sync**: Updated the Predefined Options usage guide in [README.md](README.md) to reflect the `-reports/-tagger-pro/*` preset tag paths, one-click install link (`https://www.amplenote.com/plugins/3hx3QLHQMRMoxiUaRVLW9FwT`), and YouTube walkthrough (`https://youtu.be/WVe_-L4dWf0`).
+
+### 🏗️ Infrastructure & Maintenance
+- **Test & Bundle Verification**: Added `REPORT_TAG/` prefix assertions in `test/lib/constants/taggerOptions.test.js` and `test/lib/features/customizeNote.test.js`, verified 11/11 suites (75/75 tests) pass, and rebuilt [build/tagger-pro.compiled.js](build/tagger-pro.compiled.js).
+
+---
+
 ## v0.0.9 (2026-12-01)
 
 **Open-Source Release, Bug Fixes & Modular Architecture**

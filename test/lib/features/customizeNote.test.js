@@ -59,7 +59,21 @@ describe("customizeNote feature", () => {
                 "💡My Note"
             );
             expect(app.addNoteTag).toHaveBeenCalledTimes(3);
-            expect(app.addNoteTag).toHaveBeenNthCalledWith(1, { uuid: "note-1" }, "ideabox");
+            expect(app.addNoteTag).toHaveBeenNthCalledWith(
+                1,
+                { uuid: "note-1" },
+                "-reports/-tagger-pro/ideabox"
+            );
+            expect(app.addNoteTag).toHaveBeenNthCalledWith(
+                2,
+                { uuid: "note-1" },
+                "-reports/-tagger-pro/ideas"
+            );
+            expect(app.addNoteTag).toHaveBeenNthCalledWith(
+                3,
+                { uuid: "note-1" },
+                "-reports/-tagger-pro/thinking"
+            );
         });
     });
 

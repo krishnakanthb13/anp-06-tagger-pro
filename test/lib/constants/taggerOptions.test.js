@@ -5,6 +5,7 @@ import {
     PREDEFINED_OPTIONS,
     PREDEFINED_PRESETS
 } from "../../../lib/constants/taggerOptions.js";
+import { REPORT_TAG } from "../../../lib/constants/reportConfig.js";
 
 describe("taggerOptions constants", () => {
     describe("Happy Path", () => {
@@ -24,13 +25,19 @@ describe("taggerOptions constants", () => {
             expect(PREDEFINED_OPTIONS[0]).toEqual({ label: "None", value: "" });
         });
 
-        it("maps every non-empty predefined option value to a preset configuration", () => {
+        it("maps every non-empty predefined option value to a preset configuration under REPORT_TAG", () => {
             for (const option of PREDEFINED_OPTIONS) {
                 if (option.value === "") {
                     continue;
                 }
-                expect(PREDEFINED_PRESETS[option.value]).toBeDefined();
-                expect(typeof PREDEFINED_PRESETS[option.value].multiTags).toBe("string");
+                const preset = PREDEFINED_PRESETS[option.value];
+                expect(preset).toBeDefined();
+                expect(typeof preset.multiTags).toBe("string");
+                const tags = preset.multiTags.split(",").map(tag => tag.trim());
+                expect(tags.length).toBeGreaterThan(0);
+                for (const tag of tags) {
+                    expect(tag.startsWith(`${REPORT_TAG}/`)).toBe(true);
+                }
             }
         });
     });

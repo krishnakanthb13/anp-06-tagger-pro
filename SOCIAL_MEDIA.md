@@ -1,6 +1,84 @@
 # Social Media Release Drafts
 
 ## Title
+Released: Tagger Pro v0.0.16 for Amplenote
+
+## LinkedIn
+Just shipped Tagger Pro v0.0.16 for Amplenote!
+
+A clean, quality-of-life update focused on keeping your Amplenote tag sidebar organized. Previously, Tagger Pro's built-in predefined presets (Completed, Ideas, and Travel Goals) created top-level tags like completed, ideabox, or travel alongside your own personal tags, while generated report notes lived under -reports/-tagger-pro.
+
+In v0.0.16, all built-in preset tags are now unified under the -reports/-tagger-pro/ master tag hierarchy:
+- Predefined Sample 1 (Completed): -reports/-tagger-pro/completed and -reports/-tagger-pro/reviewed
+- Predefined Sample 2 (Ideas): -reports/-tagger-pro/ideabox, -reports/-tagger-pro/ideas, and -reports/-tagger-pro/thinking
+- Predefined Sample 3 (Travel Goals): -reports/-tagger-pro/travel and -reports/-tagger-pro/goals
+
+Meanwhile, any existing tags you pick or new tags you type manually during note customization still apply exactly as entered—no unexpected prefixing on your custom taxonomy.
+
+Single source of truth in code, updated documentation, rebuilt IIFE bundle, and 75/75 Jest unit and regression tests passing.
+
+Install directly in Amplenote:
+https://www.amplenote.com/plugins/3hx3QLHQMRMoxiUaRVLW9FwT
+
+Watch the walkthrough video:
+https://youtu.be/WVe_-L4dWf0
+
+Check out the source code on GitHub:
+https://github.com/krishnakanthb13/anp-06-tagger-pro
+
+#OpenSource #Dev #Update #Amplenote #Productivity #JavaScript #PKM
+
+---
+
+## Twitter/X
+Tagger Pro v0.0.16 for @amplenote is live! 🚀 Predefined presets now nest under -reports/-tagger-pro/.
+Install: https://www.amplenote.com/plugins/3hx3QLHQMRMoxiUaRVLW9FwT
+Video: https://youtu.be/WVe_-L4dWf0
+Repo: https://github.com/krishnakanthb13/anp-06-tagger-pro #OpenSource
+
+---
+
+## Bluesky
+Tagger Pro v0.0.16 for Amplenote 🚀 Presets now nest under -reports/-tagger-pro/; custom tags stay untouched.
+Install: https://www.amplenote.com/plugins/3hx3QLHQMRMoxiUaRVLW9FwT
+Video: https://youtu.be/WVe_-L4dWf0
+Code: https://github.com/krishnakanthb13/anp-06-tagger-pro #PKM
+
+---
+
+## Mastodon
+Tagger Pro v0.0.16 for Amplenote is out! 🚀
+
+All built-in note customization presets (Completed, Ideas, Travel Goals) now nest under the -reports/-tagger-pro/ master tag alongside Tagger Pro's report notes—keeping your tag tree clean while leaving custom tags untouched.
+
+Install: https://www.amplenote.com/plugins/3hx3QLHQMRMoxiUaRVLW9FwT
+Video: https://youtu.be/WVe_-L4dWf0
+Repo: https://github.com/krishnakanthb13/anp-06-tagger-pro
+
+75/75 tests passing | GPL-3.0 #OpenSource #Amplenote #PKM
+
+---
+
+## Reddit
+**Suggested Subreddits:** `r/Amplenote`, `r/NoteTaking`, `r/PKM`, `r/Productivity`, `r/javascript`, `r/SideProject`  
+**Suggested Title:** `[Update] Tagger Pro v0.0.16 for Amplenote — Unified -reports/-tagger-pro/ hierarchy for built-in presets`
+
+Hey everyone!
+
+Quick follow-up release (**v0.0.16**) for **Tagger Pro** (`anp-06-tagger-pro`) focused on tag organization hygiene.
+
+### What changed in v0.0.16
+- **Unified master tag namespace for presets:** Built-in note customization presets now apply tags under `-reports/-tagger-pro/` (`-reports/-tagger-pro/completed`, `-reports/-tagger-pro/ideabox`, `-reports/-tagger-pro/travel`, etc.), matching the `-reports/-tagger-pro` tag used for the generated `Group Clickable Links` and `Tag Clickable Links` notes.
+- **Custom tags stay untouched:** Any tags you select from the multi-tag picker or type manually into the single-tag field continue to apply verbatim without being rewritten.
+- **Single source of truth & verified tests:** Preset definitions import `REPORT_TAG` directly from `reportConfig.js`, docs and bundle (`build/tagger-pro.compiled.js`) are updated, and all 11 suites / 75 Jest tests pass.
+
+- **One-click Install:** https://www.amplenote.com/plugins/3hx3QLHQMRMoxiUaRVLW9FwT
+- **Video Walkthrough:** https://youtu.be/WVe_-L4dWf0
+- **Repo & Source:** https://github.com/krishnakanthb13/anp-06-tagger-pro
+
+---
+
+## Title
 Released: Tagger Pro v0.0.9 for Amplenote
 
 ## LinkedIn

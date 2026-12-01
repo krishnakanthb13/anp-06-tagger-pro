@@ -2,10 +2,17 @@
 
 An Amplenote productivity plugin for rapid note tagging, emoji title customization, tag co-occurrence correlation reporting, and clickable Markdown indexes for Amplenote groups and tags.
 
+- **Install from Amplenote Plugin Directory:** [Tagger Pro Plugin](https://www.amplenote.com/plugins/3hx3QLHQMRMoxiUaRVLW9FwT)
+- **Video Walkthrough:** [Watch on YouTube](https://youtu.be/WVe_-L4dWf0)
+
 ---
 
 ## Installation
 
+### Option 1: One-Click Install (Recommended)
+Install directly from the official Amplenote Plugin Directory: [Tagger Pro Plugin](https://www.amplenote.com/plugins/3hx3QLHQMRMoxiUaRVLW9FwT).
+
+### Option 2: Manual Installation
 1. **Create a Plugin Note**: Create a new note in Amplenote (e.g., named `Tagger Pro Plugin`).
 2. **Setup Metadata Table**: At the very top of the note, create a table with the metadata and settings shown in the [Settings Table](#settings-table-for-plugin-note) below (recommended Material icon: `label`).
 3. **Add Settings**: Include the two `setting` rows below the `icon` row (leave their values blank — the plugin populates them automatically on first run).
@@ -43,9 +50,9 @@ Trigger via `/` or `{` inside any note to open the **Customize your note** dialo
 3. **Select emoji**: Choose from `None` (leave the title unchanged) or one of 26 categorized emojis across Task Status, Note Type, Priority, Time Management, Work/Personal, and Miscellaneous.
 4. **Select position**: Choose `Prefix` (prepends `<emoji> <noteName>`) or `Suffix` (appends `<noteName> <emoji>`). Position only takes effect when an emoji is selected.
 5. **Predefined Options**: When no custom tags or emoji are entered, apply one of the built-in presets (or `None`):
-   - `Predefined Sample 1: Completed` — Sets `✅<noteName>📝` and adds tags `completed`, `reviewed`.
-   - `Predefined Sample 2: Ideas` — Sets `💡<noteName>` and adds tags `ideabox`, `ideas`, `thinking`.
-   - `Predefined Sample 3: Travel Goals` — Sets `🎯<noteName>✈️` and adds tags `travel`, `goals`.
+   - `Predefined Sample 1: Completed` — Sets `✅<noteName>📝` and adds tags `-reports/-tagger-pro/completed`, `-reports/-tagger-pro/reviewed`.
+   - `Predefined Sample 2: Ideas` — Sets `💡<noteName>` and adds tags `-reports/-tagger-pro/ideabox`, `-reports/-tagger-pro/ideas`, `-reports/-tagger-pro/thinking`.
+   - `Predefined Sample 3: Travel Goals` — Sets `🎯<noteName>✈️` and adds tags `-reports/-tagger-pro/travel`, `-reports/-tagger-pro/goals`.
 
 ### App Options (`appOption`)
 
@@ -105,3 +112,11 @@ anp-06-tagger-pro/
   ```powershell
   $env:NODE_OPTIONS="--experimental-vm-modules"; npx jest "anp-06-tagger-pro/test" --verbose
   ```
+
+### Additional Documentation & License
+
+- [Code Documentation](CODE_DOCUMENTATION.md) — Module responsibilities, API contracts, and build details.
+- [Design Philosophy](DESIGN_PHILOSOPHY.md) — Architectural rationale and tag-handling decisions.
+- [Security Audit](SECURITY.md) — Security review and post-fix verification.
+- [Release Notes](RELEASE_NOTES.md) — Version history and changelogs.
+- [License](LICENSE) — Licensed under the GNU General Public License v3.0 (GPL-3.0).
