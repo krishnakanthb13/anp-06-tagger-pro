@@ -2,29 +2,29 @@ Test Report — tagger-pro (anp-06-tagger-pro)
 ==============================================
 Date: 2026-12-01
 Runner: Jest (ESM --experimental-vm-modules)
-Execution Time: 8.509 s
+Execution Time: 6.55 s
 
 Metric                | Result
 ----------------------+------------------------------
 Total test suites     | 11 passed (11 total)
-Total tests           | 62
-Passed                | 62
+Total tests           | 75
+Passed                | 75
 Failed                | 0
 Skipped               | 0
 Confidence Score      | 10/10
-Regression Coverage   | Yes (Preset 2 undefined suffix, empty prompt title safety, CSV RFC-4180 quoting, Markdown label escaping)
+Regression Coverage   | Yes (array tags prompt, exclude AND-intersection, multi-tag diagonal, None options, position-only preset, hierarchical tag-link ordering, stale UUID recovery, getNoteURL fallback, 200-tag cap, deferred URL revocation, YYYYMMDD timestamp, Preset 2 undefined suffix, CSV RFC-4180 quoting, Markdown label escaping)
 
 Test Suites Breakdown:
 - test/tagger-pro.test.js                         (4/4 passed)
-- test/lib/api/amplenoteApi.test.js               (12/12 passed)
-- test/lib/constants/taggerOptions.test.js        (3/3 passed)
+- test/lib/api/amplenoteApi.test.js               (16/16 passed)
+- test/lib/constants/taggerOptions.test.js        (4/4 passed)
 - test/lib/constants/reportConfig.test.js         (3/3 passed)
 - test/lib/downloadFile.test.js                   (3/3 passed)
-- test/lib/features/customizeNote.test.js         (6/6 passed)
-- test/lib/features/correlationReport.test.js     (6/6 passed)
+- test/lib/features/customizeNote.test.js         (8/8 passed)
+- test/lib/features/correlationReport.test.js     (7/7 passed)
 - test/lib/features/clickableLinks.test.js        (4/4 passed)
-- test/lib/utils/noteFormatters.test.js           (9/9 passed)
-- test/lib/utils/correlationMatrix.test.js        (7/7 passed)
-- test/lib/utils/tagLinkBuilder.test.js           (5/5 passed)
+- test/lib/utils/noteFormatters.test.js           (10/10 passed)
+- test/lib/utils/correlationMatrix.test.js        (10/10 passed)
+- test/lib/utils/tagLinkBuilder.test.js           (6/6 passed)
 
 Raw log: anp-06-tagger-pro/test/tagger-pro.test.log
