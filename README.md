@@ -40,9 +40,9 @@ Trigger via `/` or `{` inside any note to open the **Customize your note** dialo
 
 1. **Select the tags (Max 10) to add to the Note!**: Pick up to 10 existing workspace tags.
 2. **Type a Tag to apply (Not Existing\* / Existing)**: Enter a single tag name (ideal for creating a new tag on the fly).
-3. **Select emoji**: Choose from 26 categorized emojis across Task Status, Note Type, Priority, Time Management, Work/Personal, and Miscellaneous.
-4. **Select position**: Choose `Prefix` (prepends `<emoji> <noteName>`) or `Suffix` (appends `<noteName> <emoji>`).
-5. **Predefined Options**: When no custom tags, emoji, or position are entered, apply one of the built-in presets:
+3. **Select emoji**: Choose from `None` (leave the title unchanged) or one of 26 categorized emojis across Task Status, Note Type, Priority, Time Management, Work/Personal, and Miscellaneous.
+4. **Select position**: Choose `Prefix` (prepends `<emoji> <noteName>`) or `Suffix` (appends `<noteName> <emoji>`). Position only takes effect when an emoji is selected.
+5. **Predefined Options**: When no custom tags or emoji are entered, apply one of the built-in presets (or `None`):
    - `Predefined Sample 1: Completed` — Sets `✅<noteName>📝` and adds tags `completed`, `reviewed`.
    - `Predefined Sample 2: Ideas` — Sets `💡<noteName>` and adds tags `ideabox`, `ideas`, `thinking`.
    - `Predefined Sample 3: Travel Goals` — Sets `🎯<noteName>✈️` and adds tags `travel`, `goals`.
@@ -52,8 +52,8 @@ Trigger via `/` or `{` inside any note to open the **Customize your note** dialo
 Run from the Amplenote command palette / app options menu:
 
 - **`Correlation Count Matrix for Tags`**:
-  - Prompts for optional **Include** tags (up to 10) or **Exclude** tags (up to 10; mutually exclusive — leave both blank to analyze all notes).
-  - Builds a symmetric tag co-occurrence matrix and downloads the selected format:
+  - Prompts for optional **Include** tags (up to 10) or **Exclude** tags (up to 10; mutually exclusive — leave both blank to analyze all notes). Multiple excludes are AND-combined: a note is dropped if it carries any excluded tag (or a subtag of one).
+  - Builds a symmetric tag co-occurrence matrix (diagonal = notes containing that tag) and downloads the selected format. If the workspace exceeds 200 unique tags, only the 200 most-used tags are included and a truncation notice is shown.
     - `Document Report (Suggested)` (`.txt` — non-zero matches grouped by tag)
     - `Document Report - Trend` (`.txt` — tag pairs ranked by highest match count)
     - `CSV Table (Analysis)` (`.csv` — RFC-4180 quoted matrix with spreadsheet formula guard)
@@ -62,7 +62,7 @@ Run from the Amplenote command palette / app options menu:
 - **`Clickable Links for Groups`**:
   - Creates or updates the persistent `Group Clickable Links` note (`-reports/-tagger-pro`) containing direct links to Amplenote built-in search groups (Archived, Vault, Deleted, Active plugins, Task Lists, Un-tagged, Shared-notes, Creation-date, and Low-level queries) and navigates to it.
 - **`Clickable Links for Tags`**:
-  - Scans all notes, extracts unique tags (including synthesizing missing parent paths), builds an indented Markdown list of clickable `https://www.amplenote.com/notes?tag=...` links, updates the persistent `Tag Clickable Links` note (`-reports/-tagger-pro`), and navigates to it.
+  - Scans all notes, extracts unique tags (including synthesizing missing parent paths), builds a hierarchically ordered indented Markdown list of clickable `https://www.amplenote.com/notes?tag=...` links, updates the persistent `Tag Clickable Links` note (`-reports/-tagger-pro`), and navigates to it.
 
 ---
 
@@ -92,7 +92,7 @@ anp-06-tagger-pro/
 │   │   ├── noteFormatters.js        # Pure note title, tag list, and timestamp formatters
 │   │   └── tagLinkBuilder.js        # Pure hierarchical tag-to-Markdown link generator
 │   └── downloadFile.js              # Browser Blob download helper with URL cleanup
-└── test/                            # Jest ESM unit & regression test suite (11 suites, 62 tests)
+└── test/                            # Jest ESM unit & regression test suite (11 suites, 75 tests)
 ```
 
 ### Build & Test Commands
