@@ -1,0 +1,38 @@
+import {
+    CANCEL_MESSAGE,
+    EMOJI_OPTIONS,
+    POSITION_OPTIONS,
+    PREDEFINED_OPTIONS,
+    PREDEFINED_PRESETS
+} from "../../../lib/constants/taggerOptions.js";
+
+describe("taggerOptions constants", () => {
+    describe("Happy Path", () => {
+        it("defines non-empty cancel message and option lists", () => {
+            expect(typeof CANCEL_MESSAGE).toBe("string");
+            expect(CANCEL_MESSAGE.length).toBeGreaterThan(0);
+            expect(EMOJI_OPTIONS.length).toBe(26);
+            expect(POSITION_OPTIONS).toEqual([
+                { label: "Prefix", value: "" },
+                { label: "Suffix", value: "suffix" }
+            ]);
+            expect(PREDEFINED_OPTIONS).toHaveLength(3);
+        });
+
+        it("maps every predefined option value to a preset configuration", () => {
+            for (const option of PREDEFINED_OPTIONS) {
+                expect(PREDEFINED_PRESETS[option.value]).toBeDefined();
+                expect(typeof PREDEFINED_PRESETS[option.value].multiTags).toBe("string");
+            }
+        });
+    });
+
+    describe("Edge Cases", () => {
+        it("ensures all select options have label and value strings", () => {
+            for (const option of [...EMOJI_OPTIONS, ...POSITION_OPTIONS, ...PREDEFINED_OPTIONS]) {
+                expect(typeof option.label).toBe("string");
+                expect(typeof option.value).toBe("string");
+            }
+        });
+    });
+});
