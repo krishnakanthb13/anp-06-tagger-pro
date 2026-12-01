@@ -2,6 +2,8 @@
 // anp-06-tagger-pro/lib/constants/taggerOptions.js
 var CANCEL_MESSAGE = "Operation has been cancelled. Tata! Bye Bye! Cya!";
 var EMOJI_OPTIONS = [
+  // None (default) — keeps the current title unchanged when no emoji is desired
+  { label: "None", value: "" },
   // Task Status
   { label: "Task Status: \u2705 Completed", value: "\u2705" },
   { label: "Task Status: \u26A0\uFE0F Important", value: "\u26A0\uFE0F" },
@@ -40,6 +42,7 @@ var POSITION_OPTIONS = [
   { label: "Suffix", value: "suffix" }
 ];
 var PREDEFINED_OPTIONS = [
+  { label: "None", value: "" },
   { label: "Predefined Sample 1: Completed", value: "1" },
   { label: "Predefined Sample 2: Ideas", value: "2" },
   { label: "Predefined Sample 3: Travel Goals", value: "3" }
@@ -133,10 +136,28 @@ async function fetchNotesByTagFilters(app, tagFilters) {
     if (!Array.isArray(tagFilters) || tagFilters.length === 0) {
       return await app.filterNotes({}) ?? [];
     }
-    const results = await Promise.all(
-      tagFilters.map((tag) => app.filterNotes({ tag }))
-    );
-    return results.flat();
+    const isNegated = (filter) => typeof filter === "string" && filter.startsWith("^");
+    const excludedTags = tagFilters.filter(isNegated).map((filter) => filter.slice(1).trim()).filter(Boolean);
+    const includedTags = tagFilters.filter((filter) => !isNegated(filter) && filter);
+    let notes;
+    if (includedTags.length === 0) {
+      notes = await app.filterNotes({}) ?? [];
+    } else {
+      const results = await Promise.all(
+        includedTags.map((tag) => app.filterNotes({ tag }))
+      );
+      notes = results.flat();
+    }
+    if (excludedTags.length === 0) {
+      return notes;
+    }
+    const carriesExcludedTag = (note) => {
+      const tags = Array.isArray(note?.tags) ? note.tags : [];
+      return tags.some(
+        (tag) => excludedTags.some((excluded) => tag === excluded || tag.startsWith(`${excluded}/`))
+      );
+    };
+    return notes.filter((note) => !carriesExcludedTag(note));
   } catch (error) {
     console.error("fetchNotesByTagFilters failed:", error);
     throw error;
@@ -152,8 +173,8 @@ async function fetchAllNotes(app) {
 }
 async function getOrCreateReportNote(app, { name, tags, settingKey }) {
   try {
-    const existingUUID = await app.settings?.[settingKey];
-    if (existingUUID) {
+    const existingUUID = app.settings?.[settingKey];
+    if (existingUUID && await app.findNote({ uuid: existingUUID })) {
       return existingUUID;
     }
     const newUUID = await app.createNote(name, tags);
@@ -167,13 +188,22 @@ async function getOrCreateReportNote(app, { name, tags, settingKey }) {
     throw error;
   }
 }
+async function resolveNoteURL(app, noteUUID) {
+  if (typeof app.getNoteURL === "function") {
+    const url = await app.getNoteURL({ uuid: noteUUID });
+    if (url) {
+      return url;
+    }
+  }
+  return `https://www.amplenote.com/notes/${noteUUID}`;
+}
 async function writeAndNavigateToNote(app, noteUUID, markdown) {
   if (!noteUUID) {
     throw new Error("writeAndNavigateToNote requires a valid noteUUID.");
   }
   try {
     await app.replaceNoteContent({ uuid: noteUUID }, markdown);
-    await app.navigate(`https://www.amplenote.com/notes/${noteUUID}`);
+    await app.navigate(await resolveNoteURL(app, noteUUID));
   } catch (error) {
     console.error(`writeAndNavigateToNote (${noteUUID}) failed:`, error);
     throw error;
@@ -194,52 +224,67 @@ function formatPredefinedNoteName(noteName, prefix = "", suffix = "") {
   const safeSuffix = suffix ?? "";
   return `${safePrefix}${safeName}${safeSuffix}`;
 }
-function parseTagsList(tagString) {
-  if (typeof tagString !== "string" || !tagString.trim()) {
+function parseTagsList(input) {
+  if (Array.isArray(input)) {
+    return input.map((tag) => tag === null || tag === void 0 ? "" : String(tag).trim()).filter(Boolean);
+  }
+  if (typeof input !== "string" || !input.trim()) {
     return [];
   }
-  return tagString.split(",").map((tag) => tag.trim()).filter(Boolean);
+  return input.split(",").map((tag) => tag.trim()).filter(Boolean);
 }
 function getCurrentDateTime(now = /* @__PURE__ */ new Date()) {
   const date = now instanceof Date && !Number.isNaN(now.getTime()) ? now : /* @__PURE__ */ new Date();
   const pad = (value) => String(value).padStart(2, "0");
-  const YYMMDD = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
+  const YYYYMMDD = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
   const HHMMSS = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-  return { YYMMDD, HHMMSS };
+  return { YYYYMMDD, HHMMSS };
 }
 
 // anp-06-tagger-pro/lib/utils/correlationMatrix.js
-function buildCorrelationMatrix(notes) {
+var DEFAULT_MAX_TAGS = 200;
+function buildCorrelationMatrix(notes, maxTags = DEFAULT_MAX_TAGS) {
   const safeNotes = Array.isArray(notes) ? notes : [];
   const allTags = safeNotes.map((note) => Array.isArray(note?.tags) ? note.tags : []);
-  const variables = Array.from(new Set(allTags.flat())).sort();
+  const frequency = /* @__PURE__ */ new Map();
+  for (const combo of allTags) {
+    for (const tag of new Set(combo)) {
+      frequency.set(tag, (frequency.get(tag) ?? 0) + 1);
+    }
+  }
+  const limit = Number.isFinite(maxTags) && maxTags > 0 ? maxTags : Infinity;
+  let variables = Array.from(frequency.keys()).sort();
+  let truncated = false;
+  if (variables.length > limit) {
+    variables = Array.from(frequency.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([tag]) => tag).sort();
+    truncated = true;
+  }
   const tagIndexMap = new Map(variables.map((tag, index) => [tag, index]));
   const matrix = Array.from({ length: variables.length }, () => Array(variables.length).fill(0));
-  const incrementMatrix = (var1, var2) => {
-    const i = tagIndexMap.get(var1);
-    const j = tagIndexMap.get(var2);
-    if (i === void 0 || j === void 0) {
-      return;
-    }
-    if (i === j) {
-      matrix[i][i] += 1;
-    } else {
-      matrix[i][j] += 1;
-      matrix[j][i] += 1;
-    }
-  };
   for (const combo of allTags) {
-    if (combo.length === 1) {
-      incrementMatrix(combo[0], combo[0]);
-    } else {
-      for (let i = 0; i < combo.length; i++) {
-        for (let j = i + 1; j < combo.length; j++) {
-          incrementMatrix(combo[i], combo[j]);
+    const unique = Array.from(new Set(combo));
+    for (const tag of unique) {
+      const index = tagIndexMap.get(tag);
+      if (index !== void 0) {
+        matrix[index][index] += 1;
+      }
+    }
+    for (let i = 0; i < unique.length; i++) {
+      const rowIndex = tagIndexMap.get(unique[i]);
+      if (rowIndex === void 0) {
+        continue;
+      }
+      for (let j = i + 1; j < unique.length; j++) {
+        const colIndex = tagIndexMap.get(unique[j]);
+        if (colIndex === void 0) {
+          continue;
         }
+        matrix[rowIndex][colIndex] += 1;
+        matrix[colIndex][rowIndex] += 1;
       }
     }
   }
-  return { variables, matrix };
+  return { variables, matrix, truncated };
 }
 function generateTextReport(variables, matrix) {
   if (!Array.isArray(variables) || !Array.isArray(matrix)) {
@@ -287,7 +332,7 @@ function generateTrendReport(variables, matrix) {
 ${lines.length > 0 ? `${lines.join("\n")}
 ` : ""}`;
 }
-var buildExportFileName = (label, { YYMMDD, HHMMSS }, extension) => `Correlation count matrix (${label}) ${YYMMDD}-${HHMMSS}.${extension}`;
+var buildExportFileName = (label, { YYYYMMDD, HHMMSS }, extension) => `Correlation count matrix (${label}) ${YYYYMMDD}-${HHMMSS}.${extension}`;
 var formatCsvTagCell = (tag) => {
   const prefixed = `'${String(tag ?? "")}`;
   if (/[",\r\n]/.test(prefixed)) {
@@ -361,32 +406,24 @@ function buildTagLinksMarkdown(notes, footerTemplate = "") {
   const safeNotes = Array.isArray(notes) ? notes : [];
   const noteTags = Array.from(
     new Set(safeNotes.flatMap((note) => Array.isArray(note?.tags) ? note.tags : []))
-  ).sort();
+  );
   const existingTagSet = new Set(noteTags);
-  const parentTags = /* @__PURE__ */ new Set();
-  const uniqueMarkdownLinks = /* @__PURE__ */ new Set();
+  const allTags = new Set(noteTags);
   for (const tag of noteTags) {
-    const markdownLink = formatTagToMarkdownLink(tag);
-    if (markdownLink) {
-      uniqueMarkdownLinks.add(markdownLink);
-    }
     const parts = tag.split("/");
     let parentPath = "";
     for (const part of parts) {
       parentPath += `${part}/`;
       const trimmedPath = parentPath.slice(0, -1);
       if (!existingTagSet.has(trimmedPath)) {
-        parentTags.add(trimmedPath);
+        allTags.add(trimmedPath);
       }
     }
   }
-  for (const parentTag of parentTags) {
-    const parentLink = formatTagToMarkdownLink(parentTag);
-    if (parentLink) {
-      uniqueMarkdownLinks.add(parentLink);
-    }
-  }
-  const finalMarkdownLinks = Array.from(uniqueMarkdownLinks).join("\n");
+  const orderedTags = Array.from(allTags).sort(
+    (a, b) => a.localeCompare(b, void 0, { numeric: true, sensitivity: "base" })
+  );
+  const finalMarkdownLinks = orderedTags.map((tag) => formatTagToMarkdownLink(tag)).filter(Boolean).join("\n");
   return `
 ---
 ${finalMarkdownLinks}
@@ -430,7 +467,7 @@ async function customizeNote(app, noteUUID) {
     ]);
     if (!result) {
       await alertUser(app, CANCEL_MESSAGE);
-      return;
+      return null;
     }
     const [multiTag, singleTag, emoji, position, predefined] = result;
     const targetUUID = note.uuid || noteUUID;
@@ -445,7 +482,7 @@ async function customizeNote(app, noteUUID) {
     if (singleTag) {
       await addTagToCurrentNote(app, singleTag, targetUUID);
     }
-    const hasCustomInputs = Boolean(singleTag || multiTag || emoji || position);
+    const hasCustomInputs = Boolean(singleTag || multiTag || emoji);
     if (!hasCustomInputs && predefined) {
       const preset = PREDEFINED_PRESETS[predefined];
       if (preset) {
@@ -542,7 +579,12 @@ function downloadFile(data, fileName, type) {
     if (link.parentNode) {
       link.parentNode.removeChild(link);
     }
-    URL.revokeObjectURL(objectUrl);
+    const revoke = () => URL.revokeObjectURL(objectUrl);
+    if (typeof setTimeout === "function") {
+      setTimeout(revoke, 0);
+    } else {
+      revoke();
+    }
   }
 }
 
@@ -573,7 +615,13 @@ async function generateCorrelationReport(app) {
     }
     const tagFilters = hasIncludedTags ? includedTags : excludedTags;
     const notes = await fetchNotesByTagFilters(app, tagFilters);
-    const { variables, matrix } = buildCorrelationMatrix(notes);
+    const { variables, matrix, truncated } = buildCorrelationMatrix(notes);
+    if (truncated) {
+      await alertUser(
+        app,
+        `Too many unique tags for a full matrix. Only the ${variables.length} most-used tags are included.`
+      );
+    }
     const timestamp = getCurrentDateTime();
     const exportPayload = formatCorrelationExport(downloadType, variables, matrix, timestamp);
     if (!exportPayload) {
