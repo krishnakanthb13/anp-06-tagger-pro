@@ -37,6 +37,7 @@ describe("correlationReport feature", () => {
 
     describe("Happy Path", () => {
         it("fetches notes with include tags and triggers JSON download", async () => {
+            jest.useFakeTimers();
             const app = {
                 prompt: jest.fn().mockResolvedValue(["work, ideas", "", "json"]),
                 alert: jest.fn().mockResolvedValue(undefined),
@@ -48,18 +49,39 @@ describe("correlationReport feature", () => {
             expect(app.filterNotes).toHaveBeenNthCalledWith(1, { tag: "work" });
             expect(app.filterNotes).toHaveBeenNthCalledWith(2, { tag: "ideas" });
             expect(globalThis.Blob).toHaveBeenCalledTimes(1);
+            jest.runAllTimers();
             expect(globalThis.URL.revokeObjectURL).toHaveBeenCalledWith("blob:report");
+            jest.useRealTimers();
         });
 
-        it("prefixes exclude tags with ^ before querying filterNotes", async () => {
+        it("excludes tags by filtering fetched notes client-side", async () => {
             const app = {
                 prompt: jest.fn().mockResolvedValue(["", "archived", "report"]),
                 alert: jest.fn().mockResolvedValue(undefined),
-                filterNotes: jest.fn().mockResolvedValue([{ tags: ["work"] }])
+                filterNotes: jest.fn().mockResolvedValue([
+                    { tags: ["work"] },
+                    { tags: ["archived"] }
+                ])
             };
 
             await generateCorrelationReport(app);
-            expect(app.filterNotes).toHaveBeenCalledWith({ tag: "^archived" });
+            // Excludes fetch all notes once, then filter in memory (no `^` query sent).
+            expect(app.filterNotes).toHaveBeenCalledWith({});
+            expect(app.alert).not.toHaveBeenCalledWith("Choose either Include or Exclude.");
+        });
+
+        it("warns when the tag count exceeds the matrix cap", async () => {
+            const manyTags = Array.from({ length: 250 }, (_, i) => `tag-${i}`);
+            const app = {
+                prompt: jest.fn().mockResolvedValue(["", "", "json"]),
+                alert: jest.fn().mockResolvedValue(undefined),
+                filterNotes: jest.fn().mockResolvedValue([{ tags: manyTags }])
+            };
+
+            await generateCorrelationReport(app);
+            expect(app.alert).toHaveBeenCalledWith(
+                expect.stringContaining("Too many unique tags")
+            );
         });
     });
 

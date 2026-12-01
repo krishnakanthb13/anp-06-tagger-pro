@@ -1,4 +1,5 @@
 import {
+    DEFAULT_MAX_TAGS,
     buildCorrelationMatrix,
     formatCorrelationExport,
     generateTextReport,
@@ -13,25 +14,57 @@ describe("correlationMatrix", () => {
     ];
 
     describe("buildCorrelationMatrix — Happy Path & Edge Cases", () => {
-        it("builds sorted variables and symmetric co-occurrence matrix", () => {
-            const { variables, matrix } = buildCorrelationMatrix(sampleNotes);
+        it("builds sorted variables, symmetric co-occurrence matrix, and per-tag diagonal counts", () => {
+            const { variables, matrix, truncated } = buildCorrelationMatrix(sampleNotes);
             expect(variables).toEqual(["ideas", "solo", "urgent", "work"]);
-            // ideas (0) + work (3) = 1; solo (1) self = 1; urgent (2) + work (3) = 1
+            // diagonal = notes containing the tag (work appears in 2 notes; solo in 1)
+            expect(truncated).toBe(false);
             expect(matrix).toEqual([
-                [0, 0, 0, 1],
+                [1, 0, 0, 1],
                 [0, 1, 0, 0],
-                [0, 0, 0, 1],
-                [1, 0, 1, 0]
+                [0, 0, 1, 1],
+                [1, 0, 1, 2]
             ]);
         });
 
+        it("counts the diagonal for every tag in multi-tag notes, not only singletons", () => {
+            const { variables, matrix } = buildCorrelationMatrix([
+                { tags: ["a", "b"] },
+                { tags: ["a", "b"] }
+            ]);
+            expect(variables).toEqual(["a", "b"]);
+            expect(matrix[0][0]).toBe(2);
+            expect(matrix[1][1]).toBe(2);
+            expect(matrix[0][1]).toBe(2);
+        });
+
         it("handles empty or malformed notes arrays gracefully", () => {
-            expect(buildCorrelationMatrix([])).toEqual({ variables: [], matrix: [] });
-            expect(buildCorrelationMatrix(null)).toEqual({ variables: [], matrix: [] });
+            expect(buildCorrelationMatrix([])).toEqual({ variables: [], matrix: [], truncated: false });
+            expect(buildCorrelationMatrix(null)).toEqual({ variables: [], matrix: [], truncated: false });
             expect(buildCorrelationMatrix([{ tags: null }, {}])).toEqual({
                 variables: [],
-                matrix: []
+                matrix: [],
+                truncated: false
             });
+        });
+
+        it("caps dimensions to maxTags, keeps the most-used tags, and flags truncation", () => {
+            const notes = [
+                { tags: ["a", "b", "c"] },
+                { tags: ["a", "b"] },
+                { tags: ["a"] }
+            ];
+            const { variables, matrix, truncated } = buildCorrelationMatrix(notes, 2);
+            expect(truncated).toBe(true);
+            expect(variables).toEqual(["a", "b"]);
+            expect(matrix).toEqual([
+                [3, 2],
+                [2, 2]
+            ]);
+        });
+
+        it("exposes a sensible default tag cap", () => {
+            expect(DEFAULT_MAX_TAGS).toBeGreaterThan(0);
         });
     });
 
@@ -61,7 +94,7 @@ describe("correlationMatrix", () => {
     });
 
     describe("formatCorrelationExport — Happy Path, Regression & Error Handling", () => {
-        const timestamp = { YYMMDD: "20261201", HHMMSS: "180000" };
+        const timestamp = { YYYYMMDD: "20261201", HHMMSS: "180000" };
         const variables = ["a", "b"];
         const matrix = [
             [0, 2],

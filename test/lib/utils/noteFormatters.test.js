@@ -41,10 +41,19 @@ describe("noteFormatters", () => {
             ]);
         });
 
+        it("normalizes an array of tags (tags prompt may resolve to an array)", () => {
+            expect(parseTagsList(["work", " personal ", "", null, undefined, "ideas"])).toEqual(
+                ["work", "personal", "ideas"]
+            );
+            expect(parseTagsList([])).toEqual([]);
+        });
+
         it("filters empty segments and handles non-string inputs", () => {
             expect(parseTagsList("work, , ,personal,")).toEqual(["work", "personal"]);
             expect(parseTagsList("")).toEqual([]);
             expect(parseTagsList(null)).toEqual([]);
+            expect(parseTagsList(undefined)).toEqual([]);
+            expect(parseTagsList(42)).toEqual([]);
         });
     });
 
@@ -52,14 +61,14 @@ describe("noteFormatters", () => {
         it("formats a given Date deterministically as YYYYMMDD and HHMMSS", () => {
             const fixedDate = new Date(2026, 0, 5, 9, 4, 7);
             expect(getCurrentDateTime(fixedDate)).toEqual({
-                YYMMDD: "20260105",
+                YYYYMMDD: "20260105",
                 HHMMSS: "090407"
             });
         });
 
         it("falls back to current date if invalid date is passed", () => {
             const result = getCurrentDateTime(new Date("invalid"));
-            expect(result.YYMMDD).toMatch(/^\d{8}$/);
+            expect(result.YYYYMMDD).toMatch(/^\d{8}$/);
             expect(result.HHMMSS).toMatch(/^\d{6}$/);
         });
     });

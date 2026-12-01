@@ -41,6 +41,19 @@ describe("tagLinkBuilder", () => {
             expect(md).toContain("---\nFooter");
         });
 
+        it("orders parents immediately before their children (hierarchical rendering)", () => {
+            const notes = [{ tags: ["work/alpha", "work/beta", "aaa-root"] }];
+            const md = buildTagLinksMarkdown(notes, "");
+            const lines = md.split("\n").filter(line => line.trim().startsWith("- ["));
+
+            expect(lines).toEqual([
+                "- [aaa-root](https://www.amplenote.com/notes?tag=aaa-root)",
+                "- [work](https://www.amplenote.com/notes?tag=work)",
+                "  - [work/alpha](https://www.amplenote.com/notes?tag=work%2Falpha)",
+                "  - [work/beta](https://www.amplenote.com/notes?tag=work%2Fbeta)"
+            ]);
+        });
+
         it("handles null or empty notes gracefully", () => {
             const md = buildTagLinksMarkdown(null, "END");
             expect(md).toContain("---\n\nEND");

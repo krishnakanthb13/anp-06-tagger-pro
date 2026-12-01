@@ -35,6 +35,18 @@ describe("customizeNote feature", () => {
             expect(app.addNoteTag).toHaveBeenNthCalledWith(3, { uuid: "note-1" }, "gamma");
         });
 
+        it("applies tags when the multi-tag prompt resolves to an array", async () => {
+            const app = createAppMock({
+                prompt: jest.fn().mockResolvedValue([["alpha", "beta"], "", "", "", ""])
+            });
+
+            await customizeNote(app, "note-1");
+
+            expect(app.addNoteTag).toHaveBeenCalledTimes(2);
+            expect(app.addNoteTag).toHaveBeenNthCalledWith(1, { uuid: "note-1" }, "alpha");
+            expect(app.addNoteTag).toHaveBeenNthCalledWith(2, { uuid: "note-1" }, "beta");
+        });
+
         it("applies predefined preset when custom inputs are omitted", async () => {
             const app = createAppMock({
                 prompt: jest.fn().mockResolvedValue(["", "", "", "", "2"])
@@ -56,7 +68,7 @@ describe("customizeNote feature", () => {
             const app = createAppMock({ prompt: jest.fn().mockResolvedValue(null) });
 
             const res = await customizeNote(app, "note-1");
-            expect(res).toBeUndefined();
+            expect(res).toBeNull();
             expect(app.alert).toHaveBeenCalledWith(CANCEL_MESSAGE);
             expect(app.setNoteName).not.toHaveBeenCalled();
         });
@@ -69,6 +81,18 @@ describe("customizeNote feature", () => {
             await customizeNote(app, "note-1");
             expect(app.setNoteName).not.toHaveBeenCalled();
             expect(app.addNoteTag).not.toHaveBeenCalled();
+        });
+
+        it("treats position-only input as no custom change so a preset still applies", async () => {
+            const app = createAppMock({
+                prompt: jest.fn().mockResolvedValue(["", "", "", "suffix", "2"])
+            });
+
+            await customizeNote(app, "note-1");
+            expect(app.setNoteName).toHaveBeenCalledWith(
+                { uuid: "note-1", name: "My Note" },
+                "💡My Note"
+            );
         });
 
         it("alerts cleanly when active note is not found", async () => {
